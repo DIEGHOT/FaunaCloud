@@ -1,46 +1,34 @@
 import React, { useState, useEffect } from 'react';
-
-const API_URL = `http://${window.location.hostname}:3000/api/usuarios`;
-const REGISTRO_URL = `http://${window.location.hostname}:3000/api/auth/register`;
+import {
+  obtenerUsuarios,
+  crearUsuario,
+  actualizarUsuario,
+  eliminarUsuarioApi
+} from '../services/usuarioService';
 
 function GestionUsuarios() {
   const [usuarios, setUsuarios] = useState([]);
   const [mensaje, setMensaje] = useState('');
+  const [tipoMensaje, setTipoMensaje] = useState('info');
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [usuarioEditandoId, setUsuarioEditandoId] = useState(null);
 
-  // Estados del formulario (Crear / Editar)
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rol, setRol] = useState('cliente');
 
-  const obtenerToken = () => {
-    const tokenRaw = localStorage.getItem('token');
-    return tokenRaw ? tokenRaw.replace(/^"|"$/g, '') : '';
+  const mostrarAlerta = (texto, tipo = 'info') => {
+    setMensaje(texto);
+    setTipoMensaje(tipo);
   };
 
-  // 1. LEER (GET)
+  // 1. LEER (GET /api/v1/usuarios)
   const cargarUsuarios = async () => {
-    const token = obtenerToken();
     try {
-      const respuesta = await fetch(API_URL, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      const data = await respuesta.json();
-      if (respuesta.ok) {
-        const lista = Array.isArray(data) ? data : (data.usuarios || data.data || []);
-        setUsuarios(lista);
-      } else {
-        setMensaje(data.mensaje || data.message || `Error ${respuesta.status}: No autorizado.`);
-      }
+      const lista = await obtenerUsuarios();
+      setUsuarios(lista);
     } catch (error) {
-      console.error('Error de red:', error);
-      setMensaje('Error de conexión con el servidor.');
+      mostrarAlerta(error.message, 'danger');
     }
   };
 
@@ -48,7 +36,6 @@ function GestionUsuarios() {
     cargarUsuarios();
   }, []);
 
-  // Preparar formulario para CREAR
   const abrirCrear = () => {
     setUsuarioEditandoId(null);
     setEmail('');
@@ -57,7 +44,6 @@ function GestionUsuarios() {
     setMostrarFormulario(true);
   };
 
-  // Preparar formulario para EDITAR
   const abrirEditar = (user) => {
     setUsuarioEditandoId(user.id);
     setEmail(user.email || '');
@@ -74,14 +60,10 @@ function GestionUsuarios() {
     setRol('cliente');
   };
 
-  // 2. CREAR (POST) y 3. EDITAR (PUT)
+  // 2. CREAR (POST /api/v1/usuarios) y 3. EDITAR (PUT /api/v1/usuarios/:id)
   const guardarUsuario = async (e) => {
     e.preventDefault();
-    const token = obtenerToken();
-
     const esEdicion = usuarioEditandoId !== null;
-    const url = esEdicion ? `${API_URL}/${usuarioEditandoId}` : REGISTRO_URL;
-    const metodo = esEdicion ? 'PUT' : 'POST';
 
     const bodyData = { email, rol };
     if (password.trim() !== '') {
@@ -89,55 +71,31 @@ function GestionUsuarios() {
     }
 
     try {
-      const respuesta = await fetch(url, {
-        method: metodo,
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(bodyData)
-      });
-
-      const data = await respuesta.json().catch(() => ({}));
-
-      if (respuesta.ok) {
-        setMensaje(esEdicion ? 'Usuario actualizado con éxito.' : 'Usuario creado con éxito.');
-        cerrarFormulario();
-        cargarUsuarios();
+      if (esEdicion) {
+        await actualizarUsuario(usuarioEditandoId, bodyData);
+        mostrarAlerta('Usuario actualizado con éxito.', 'success');
       } else {
-        setMensaje(data.mensaje || data.message || data.error || `Error ${respuesta.status} al guardar el usuario.`);
+        await crearUsuario(bodyData);
+        mostrarAlerta('Usuario creado con éxito.', 'success');
       }
+      cerrarFormulario();
+      cargarUsuarios();
     } catch (error) {
-      console.error('Error:', error);
-      setMensaje('Error de red al guardar el usuario.');
+      mostrarAlerta(error.message, 'danger');
     }
   };
 
-  // 4. ELIMINAR (DELETE)
+  // 4. ELIMINAR (DELETE /api/v1/usuarios/:id)
   const eliminarUsuario = async (id) => {
     const confirmar = window.confirm('¿Estás seguro de eliminar este usuario?');
     if (!confirmar) return;
 
-    const token = obtenerToken();
     try {
-      const respuesta = await fetch(`${API_URL}/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (respuesta.ok) {
-        setMensaje('Usuario eliminado con éxito.');
-        cargarUsuarios();
-      } else {
-        const data = await respuesta.json().catch(() => ({}));
-        setMensaje(data.mensaje || data.message || 'No tienes permiso para eliminar usuarios.');
-      }
+      await eliminarUsuarioApi(id);
+      mostrarAlerta('Usuario eliminado con éxito.', 'success');
+      cargarUsuarios();
     } catch (error) {
-      console.error('Error:', error);
-      setMensaje('Error de red al eliminar el usuario.');
+      mostrarAlerta(error.message, 'danger');
     }
   };
 
@@ -146,7 +104,7 @@ function GestionUsuarios() {
       <h2 className="text-dark mb-4">Gestión de Usuarios (Admin)</h2>
 
       {mensaje && (
-        <div className="alert alert-info alert-dismissible fade show" role="alert">
+        <div className={`alert alert-${tipoMensaje} alert-dismissible fade show`} role="alert">
           {mensaje}
           <button type="button" className="btn-close" onClick={() => setMensaje('')}></button>
         </div>
@@ -207,7 +165,7 @@ function GestionUsuarios() {
 
               <div className="mt-3 d-flex gap-2">
                 <button type="submit" className="btn btn-success">
-                  {usuarioEditandoId ? 'Guardar Cambios' : 'Registrar Usuario'}
+                  {usuarioEditandoId ? 'Guardar Cambios' : 'Crear Usuario'}
                 </button>
                 <button type="button" className="btn btn-secondary" onClick={cerrarFormulario}>
                   Cancelar

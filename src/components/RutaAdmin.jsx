@@ -1,11 +1,20 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-import { esAdmin } from '../utils/auth';
+import { obtenerUsuarioActual } from '../utils/auth';
 
 function RutaAdmin({ children }) {
-  if (!esAdmin()) {
+  const usuario = obtenerUsuarioActual();
+
+  // Si no hay token o ya expiró, redirige al login
+  if (!usuario) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // Si el token es válido pero no tiene rol admin, redirige al catálogo
+  if (usuario.rol !== 'admin') {
     return <Navigate to="/catalogo" replace />;
   }
+
   return children;
 }
 
