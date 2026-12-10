@@ -9,7 +9,8 @@ export default defineConfig({
     setupFiles: './src/setupTests.js',
     coverage: {
       provider: 'v8',
-      include: ['src/utils/**', 'src/components/**', 'src/hooks/**'],
+      include: ['src/utils/**', 'src/components/**', 'src/hooks/**', 'src/services/**', 'src/context/**', 'src/dto/**'],
+      exclude: ['**/*.test.*'],
     },
   },
 })

@@ -1,36 +1,53 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import ListaServicios from '../components/organisms/ListaServicios.jsx';
-import { esAdmin } from '../utils/auth.js';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import useTituloPagina from '../hooks/useTituloPagina';
+import { useCarga } from '../hooks/useCarga';
+import { useServicios } from '../context/ServiciosContext';
+import { useAuth } from '../context/AuthContext';
+import { obtenerCategorias } from '../services/categoriaService';
+import ListaServicios from '../components/organisms/ListaServicios';
+import PaginaLayout from '../components/templates/PaginaLayout';
 
 export default function CatalogoServicios() {
-  const navigate = useNavigate();
+  useTituloPagina('Servicios');
+  const { servicios } = useServicios();
+  const { esAdmin } = useAuth();
+  const { datos: categorias } = useCarga(obtenerCategorias);
+  const [q, setQ] = useState('');
+  const [categoria, setCategoria] = useState('');
+  const [soloDestacados, setSoloDestacados] = useState(false);
+
+  const filtrados = useMemo(() => servicios.filter((s) =>
+    (!q || `${s.nombre} ${s.descripcion}`.toLowerCase().includes(q.toLowerCase())) &&
+    (!categoria || String(s.categoria_id) === categoria) &&
+    (!soloDestacados || s.destacado)), [servicios, q, categoria, soloDestacados]);
 
   return (
-    <div className="container py-5">
-      <div className="text-center mb-5">
-        <span className="badge bg-info text-dark px-3 py-2 mb-2 rounded-pill fw-semibold">
-          Veterinaria San Marcos
-        </span>
-        <h1 className="fw-bold display-6">Catálogo de Servicios Médicos</h1>
-        <p className="text-muted col-lg-8 mx-auto">
-          Atención médica integral para la salud y el cuidado de tus mascotas en Rancagua.
-        </p>
-
-        {/* Botón visible solo para administradores */}
-        {esAdmin() && (
-          <div className="mt-4">
-            <button
-              onClick={() => navigate('/crear-servicio')}
-              className="btn btn-success px-4 py-2 fw-semibold shadow-sm"
-            >
-              + Crear Nuevo Servicio
-            </button>
+    <main>
+      <PaginaLayout
+        titulo="Catálogo de servicios"
+        subtitulo="Atención médica integral para la salud de tu mascota en Rancagua."
+        acciones={esAdmin && <Link to="/crear-servicio" className="btn btn-success fw-semibold">+ Crear servicio</Link>}
+      >
+        <div className="row g-2 mb-4">
+          <div className="col-md-5">
+            <input type="search" className="form-control" placeholder="Buscar servicio…" aria-label="Buscar servicio" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-        )}
-      </div>
-
-      <ListaServicios />
-    </div>
+          <div className="col-md-4">
+            <select className="form-select" aria-label="Filtrar por categoría" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
+              <option value="">Todas las categorías</option>
+              {(categorias || []).map((c) => <option key={c.id} value={c.id}>{c.nombre} ({c.total_servicios})</option>)}
+            </select>
+          </div>
+          <div className="col-md-3 d-flex align-items-center">
+            <div className="form-check">
+              <input id="solo-dest" type="checkbox" className="form-check-input" checked={soloDestacados} onChange={(e) => setSoloDestacados(e.target.checked)} />
+              <label htmlFor="solo-dest" className="form-check-label">Solo destacados</label>
+            </div>
+          </div>
+        </div>
+        <ListaServicios servicios={filtrados} />
+      </PaginaLayout>
+    </main>
   );
 }

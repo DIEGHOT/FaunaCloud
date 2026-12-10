@@ -5,3 +5,4 @@ export function useTituloPagina(titulo) {
     document.title = `${titulo} | FaunaCloud`;
   }, [titulo]);
 }
+export default useTituloPagina;

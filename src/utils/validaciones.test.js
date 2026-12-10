@@ -29,3 +29,38 @@ describe('validarClave', () => {
     expect(validarClave('123456')).toBe('');
   });
 });
+import { validarObligatorio, validarTelefono, validarPrecio, validarMensaje, validarFechaCita, sinErrores } from './validaciones';
+
+describe('validaciones nuevas', () => {
+  it('validarObligatorio', () => {
+    expect(validarObligatorio('', 'El nombre')).toBe('El nombre es obligatorio.');
+    expect(validarObligatorio('  ')).not.toBe('');
+    expect(validarObligatorio('Rex')).toBe('');
+  });
+  it('validarTelefono acepta vacío y rechaza formatos inválidos', () => {
+    expect(validarTelefono('')).toBe('');
+    expect(validarTelefono('+56 9 1234 5678')).toBe('');
+    expect(validarTelefono('abc')).not.toBe('');
+  });
+  it('validarPrecio', () => {
+    expect(validarPrecio('')).not.toBe('');
+    expect(validarPrecio(0)).not.toBe('');
+    expect(validarPrecio(-5)).not.toBe('');
+    expect(validarPrecio('15000')).toBe('');
+  });
+  it('validarMensaje exige largo mínimo', () => {
+    expect(validarMensaje('')).not.toBe('');
+    expect(validarMensaje('corto')).not.toBe('');
+    expect(validarMensaje('un mensaje suficientemente largo')).toBe('');
+  });
+  it('validarFechaCita rechaza vacía, pasada y domingo', () => {
+    expect(validarFechaCita('', '2026-12-10')).not.toBe('');
+    expect(validarFechaCita('2026-12-01', '2026-12-10')).toMatch(/pasada/);
+    expect(validarFechaCita('2026-12-13', '2026-12-10')).toMatch(/domingos/); // 13-dic-2026 es domingo
+    expect(validarFechaCita('2026-12-14', '2026-12-10')).toBe('');
+  });
+  it('sinErrores', () => {
+    expect(sinErrores({ a: '', b: '' })).toBe(true);
+    expect(sinErrores({ a: '', b: 'x' })).toBe(false);
+  });
+});

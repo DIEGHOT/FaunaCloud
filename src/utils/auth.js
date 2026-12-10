@@ -1,35 +1,25 @@
+// Lectura del JWT guardado en el navegador. La verificación real la hace SIEMPRE el backend.
+export const TOKEN_KEY = 'token';
+
 export const obtenerUsuarioActual = () => {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem(TOKEN_KEY);
   if (!token) return null;
-
   try {
-    const tokenLimpio = token.replace(/^"|"$/g, '');
-    const partes = tokenLimpio.split('.');
-    if (partes.length !== 3) {
-      localStorage.removeItem('token');
-      return null;
-    }
-
-    const payloadBase64 = partes[1];
-    const payloadJson = atob(payloadBase64.replace(/-/g, '+').replace(/_/g, '/'));
-    const payload = JSON.parse(payloadJson);
-
-    // Comprobar que el token tenga fecha de expiración y no haya vencido
-    const ahoraEnSegundos = Date.now() / 1000;
-    if (!payload.exp || payload.exp < ahoraEnSegundos) {
-      localStorage.removeItem('token');
-      return null;
-    }
-
+    const partes = token.replace(/^"|"$/g, '').split('.');
+    if (partes.length !== 3) throw new Error('token mal formado');
+    const payload = JSON.parse(atob(partes[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (!payload.exp || payload.exp < Date.now() / 1000) throw new Error('token expirado');
     return payload;
-  } catch (error) {
-    console.error('Error al decodificar el token:', error);
-    localStorage.removeItem('token');
+  } catch {
+    localStorage.removeItem(TOKEN_KEY);
     return null;
   }
 };
 
-export const esAdmin = () => {
-  const usuario = obtenerUsuarioActual();
-  return usuario?.rol === 'admin';
+export const segundosRestantes = () => {
+  const u = obtenerUsuarioActual();
+  return u ? Math.floor(u.exp - Date.now() / 1000) : 0;
 };
+
+export const esAdmin = () => obtenerUsuarioActual()?.rol === 'admin';
+export const esPersonal = () => ['admin', 'recepcionista'].includes(obtenerUsuarioActual()?.rol);

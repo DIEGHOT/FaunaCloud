@@ -1,43 +1,60 @@
-import React from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { esAdmin } from '../../utils/auth';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Navbar, Nav, Container } from 'react-bootstrap';
+import { useAuth } from '../../context/AuthContext';
 
 export default function NavbarPrincipal() {
   const navigate = useNavigate();
+  const { usuario, cerrar, esAdmin, esPersonal } = useAuth();
 
-  const cerrarSesion = () => {
-    // 1. Borramos el token del navegador para destruir la sesión (¡Importante para la nota!)
-    localStorage.removeItem('token');
-    // 2. Redirigimos al login
-    navigate('/login');
-  };
+  const salir = () => { cerrar(); navigate('/login'); };
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow">
-      <div className="container">
-        {/* Cambiamos el span por un Link para que al hacer clic en el logo vaya al catálogo */}
-        <Link to="/catalogo" className="navbar-brand fw-bold text-info text-decoration-none">
-          🐾 FaunaCloud
-        </Link>
-        
-        <div className="d-flex align-items-center gap-3">
-          
-          <Link to="/catalogo" className="text-light text-decoration-none fw-semibold">
-            Catálogo
-          </Link>
-
-          {/* <-- RESTRICCIÓN DE ACCESO: Solo se muestra si es Admin --> */}
-          {esAdmin() && (
-            <Link to="/usuarios" className="btn btn-outline-warning btn-sm fw-semibold">
-              Gestión de Usuarios
-            </Link>
-          )}
-
-          <button onClick={cerrarSesion} className="btn btn-outline-danger btn-sm fw-semibold">
-            Cerrar Sesión
-          </button>
-        </div>
-      </div>
-    </nav>
+    <Navbar expand="lg" bg="dark" variant="dark" className="shadow-sm">
+      <Container>
+        <Navbar.Brand as={Link} to="/" className="fw-bold text-info">🐾 FaunaCloud</Navbar.Brand>
+        <Navbar.Toggle aria-controls="menu-principal" />
+        <Navbar.Collapse id="menu-principal">
+          <Nav className="me-auto">
+            <Nav.Link as={NavLink} to="/" end>Inicio</Nav.Link>
+            <Nav.Link as={NavLink} to="/catalogo">Servicios</Nav.Link>
+            <Nav.Link as={NavLink} to="/nosotros">Nosotros</Nav.Link>
+            <Nav.Link as={NavLink} to="/blog">Blog</Nav.Link>
+            <Nav.Link as={NavLink} to="/contacto">Contacto</Nav.Link>
+            {usuario && !esPersonal && (
+              <>
+                <Nav.Link as={NavLink} to="/mis-citas">Mis citas</Nav.Link>
+                <Nav.Link as={NavLink} to="/mascotas">Mis mascotas</Nav.Link>
+              </>
+            )}
+            {esPersonal && (
+              <>
+                <Nav.Link as={NavLink} to="/agenda">Agenda</Nav.Link>
+                <Nav.Link as={NavLink} to="/mascotas">Pacientes</Nav.Link>
+                <Nav.Link as={NavLink} to="/panel">Panel</Nav.Link>
+              </>
+            )}
+            {esAdmin && (
+              <>
+                <Nav.Link as={NavLink} to="/categorias">Categorías</Nav.Link>
+                <Nav.Link as={NavLink} to="/usuarios">Usuarios</Nav.Link>
+              </>
+            )}
+          </Nav>
+          <Nav className="align-items-lg-center gap-2">
+            {usuario ? (
+              <>
+                <Nav.Link as={NavLink} to="/perfil" className="text-info">👤 {usuario.email}</Nav.Link>
+                <button onClick={salir} className="btn btn-outline-danger btn-sm fw-semibold">Cerrar sesión</button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn-outline-light btn-sm">Iniciar sesión</Link>
+                <Link to="/registro" className="btn btn-info btn-sm fw-semibold">Registrarse</Link>
+              </>
+            )}
+          </Nav>
+        </Navbar.Collapse>
+      </Container>
+    </Navbar>
   );
 }

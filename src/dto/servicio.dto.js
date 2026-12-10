@@ -1,11 +1,14 @@
+// Contrato de datos: transforma el formulario en el cuerpo que espera la API.
 export class ServicioDTO {
-  // Transforma los datos del formulario antes de enviarlos al backend (POST/PUT)
-  static paraEnviar(datosFormulario) {
+  static paraEnviar(f) {
     return {
-      nombre: datosFormulario.nombre.trim(),
-      descripcion: datosFormulario.descripcion.trim(),
-      precio: Number(datosFormulario.precio),
-      duracion_minutos: Number(datosFormulario.duracion_minutos)
+      nombre: String(f.nombre || '').trim(),
+      descripcion: String(f.descripcion || '').trim(),
+      precio: Number(f.precio),
+      duracion_minutos: Number(f.duracion_minutos) || 30,
+      categoria_id: f.categoria_id ? Number(f.categoria_id) : null,
+      disponible: f.disponible !== false,
+      destacado: f.destacado === true
     };
   }
 }

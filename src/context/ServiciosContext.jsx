@@ -1,26 +1,29 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import { obtenerServicios } from '../services/servicioService';
 
 const ServiciosContext = createContext();
 
 export function ServiciosProvider({ children }) {
   const [servicios, setServicios] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
 
-  const recargarServicios = async () => {
+  const recargarServicios = useCallback(async () => {
+    setCargando(true);
+    setError('');
     try {
-      const datos = await obtenerServicios();
-      setServicios(datos);
-    } catch (error) {
-      console.error("Error al cargar los servicios desde el backend:", error);
+      setServicios(await obtenerServicios());
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setCargando(false);
     }
-  };
-
-  useEffect(() => {
-    recargarServicios();
   }, []);
 
+  useEffect(() => { recargarServicios(); }, [recargarServicios]);
+
   return (
-    <ServiciosContext.Provider value={{ servicios, setServicios, recargarServicios }}>
+    <ServiciosContext.Provider value={{ servicios, setServicios, cargando, error, recargarServicios }}>
       {children}
     </ServiciosContext.Provider>
   );
