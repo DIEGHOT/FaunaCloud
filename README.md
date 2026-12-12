@@ -11,8 +11,8 @@ Proyecto DSY1104 · Desarrollo Fullstack II (2026-2).
 ## Enlaces
 * **Aplicación desplegada (AWS EC2):** http://23.23.47.104
 * **Backend (API + Swagger):** https://github.com/DIEGHOT/faunacloud-backend — Swagger en `http://23.23.47.104:3000/api-docs`
-* **Documentación del proyecto (Drive):** https://drive.google.com/drive/folders/1CLCxx-GLsm_UA7XmG71Pfqn7-V34J19U?usp=drive_link
-* **Diagrama ER:** https://drive.google.com/drive/folders/1CLCxx-GLsm_UA7XmG71Pfqn7-V34J19U?usp=drive_link *(modelo relacional en `sql/schema.sql` del backend)*
+* **Documentación del proyecto (Drive):** https://drive.google.com/drive/folders/1IT02-hOnyh-8oSXoujCFhEJP4lu7KrCz?usp=drive_link
+* **Diagrama ER:** https://drive.google.com/drive/folders/1IT02-hOnyh-8oSXoujCFhEJP4lu7KrCz?usp=drive_link *(modelo relacional en `sql/schema.sql` del backend)*
 * **Video de presentación EFT:** [PEGAR AQUÍ EL ENLACE DIRECTO A Seccion004D_Equipo1_EFT.mp4 EN DRIVE]
 
 > Todos los enlaces de Drive abren en ventana de incógnito sin pedir acceso ("Cualquier persona con el enlace" → Lector).
