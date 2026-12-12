@@ -71,7 +71,7 @@ describe('presentación', () => {
   it('MapaClinica incrusta el mapa y el enlace para llegar', () => {
     renderConApp(<MapaClinica />);
     expect(screen.getByTitle(/Mapa de/)).toHaveAttribute('src', expect.stringContaining('openstreetmap.org'));
-    expect(screen.getByText('Cómo llegar')).toHaveAttribute('href', expect.stringContaining('-34.17'));
+    expect(screen.getByText('Cómo llegar')).toHaveAttribute('href', expect.stringContaining('-34.1654'));
   });
   it('PieDePagina muestra datos de contacto', () => {
     renderConApp(<PieDePagina />);
