@@ -9,11 +9,11 @@ Proyecto DSY1104 · Desarrollo Fullstack II (2026-2).
 * **Integrantes:** Diego Sanzana (`DIEGHOT`), Benjamín Rojas (`Roshia313`)
 
 ## Enlaces
-* **Aplicación desplegada (AWS EC2):** http://23.23.47.104
-* **Backend (API + Swagger):** https://github.com/DIEGHOT/faunacloud-backend — Swagger en `http://23.23.47.104:3000/api-docs`
-* **Documentación del proyecto (Drive):** https://drive.google.com/drive/folders/1IT02-hOnyh-8oSXoujCFhEJP4lu7KrCz?usp=drive_link
-* **Diagrama ER:** https://drive.google.com/drive/folders/1IT02-hOnyh-8oSXoujCFhEJP4lu7KrCz?usp=drive_link *(modelo relacional en `sql/schema.sql` del backend)*
-* **Video de presentación EFT:** [PEGAR AQUÍ EL ENLACE DIRECTO A Seccion004D_Equipo1_EFT.mp4 EN DRIVE]
+* **Aplicación desplegada (AWS EC2):** http://3.81.100.202
+* **Backend (API + Swagger):** https://github.com/DIEGHOT/faunacloud-backend — Swagger en `http://3.81.100.202:3000/api-docs`
+* **Documentación del proyecto (Drive):** https://drive.google.com/drive/folders/1IT02-hOnyh-8oSXoujCFhEJP4lu7KrCz?usp=sharing
+* **Diagrama ER:** https://drive.google.com/drive/folders/1IT02-hOnyh-8oSXoujCFhEJP4lu7KrCz?usp=sharing *(modelo relacional en `sql/schema.sql` del backend)*
+* **Video de presentación EFT:** https://drive.google.com/file/d/15WeudKZeavMJN1-a7NnLDlXu1lqLHzSk/view?usp=sharing
 
 > Todos los enlaces de Drive abren en ventana de incógnito sin pedir acceso ("Cualquier persona con el enlace" → Lector).
 
@@ -31,7 +31,7 @@ Requiere el backend en ejecución (ver su README: `npm run db:init` y `npm run d
 
 ### Producción (AWS EC2 · Ubuntu + Nginx)
 ```bash
-echo "VITE_API_URL=[http://23.23.47.104:3000/api/v1](http://23.23.47.104:3000/api/v1)" > .env
+echo "VITE_API_URL=[http://3.81.100.202:3000/api/v1](http://3.81.100.202:3000/api/v1)" > .env
 npm install
 npm run build            # genera carpeta dist/
 sudo rm -rf /var/www/html/*
